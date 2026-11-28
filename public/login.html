@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Login - Gym</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <h1>Login</h1>
+  <div>
+    <input id="email" type="email" placeholder="Email">
+    <input id="password" type="password" placeholder="Password">
+    <button id="loginBtn">Login</button>
+    <button id="registerBtn">Register</button>
+    <p id="msg"></p>
+  </div>
+
+  <script>
+    async function send(path) {
+      const res = await fetch('/api/auth/' + path, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: document.getElementById('email').value.split('@')[0],
+          email: document.getElementById('email').value,
+          password: document.getElementById('password').value
+        })
+      });
+      const data = await res.json();
+      document.getElementById('msg').textContent = data.message || data.error;
+    }
+    document.getElementById('loginBtn').onclick = () => send('login');
+    document.getElementById('registerBtn').onclick = () => send('register');
+  </script>
+</body>
+</html>

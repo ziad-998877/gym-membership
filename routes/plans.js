@@ -19,4 +19,6 @@ router.post('/subscribe', (req, res) => {
   res.status(201).json({ message: `Subscribed to ${plan.name}` });
 });
 
+router.get('/subscriptions/count', (req, res) => res.json({ count: subscriptions.length }));
+
 module.exports = router;

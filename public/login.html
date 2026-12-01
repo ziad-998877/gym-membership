@@ -17,10 +17,9 @@
   </div>
 
   <script>
-    // Already logged in? Skip the login page.
-    if (localStorage.getItem('loggedIn')) {
-      window.location.href = '/index.html';
-    }
+    // Kol mara tefta7 el login page, a-mse7 ay login adeem
+    sessionStorage.removeItem('loggedIn');
+    sessionStorage.removeItem('token');
 
     async function send(path) {
       const email = document.getElementById('email').value.trim();
@@ -46,8 +45,8 @@
         msg.textContent = data.message || data.error || '';
 
         if (path === 'login' && res.ok && !data.error) {
-          localStorage.setItem('loggedIn', 'true');
-          if (data.token) localStorage.setItem('token', data.token);
+          sessionStorage.setItem('loggedIn', 'true');
+          if (data.token) sessionStorage.setItem('token', data.token);
           window.location.href = '/index.html';
         }
       } catch (err) {

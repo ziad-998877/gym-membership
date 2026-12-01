@@ -1,11 +1,11 @@
 // Not logged in? Back to the login page.
-if (!localStorage.getItem('loggedIn')) {
+if (!sessionStorage.getItem('loggedIn')) {
   window.location.href = '/';
 }
 
 function logout() {
-  localStorage.removeItem('loggedIn');
-  localStorage.removeItem('token');
+  sessionStorage.removeItem('loggedIn');
+  sessionStorage.removeItem('token');
   window.location.href = '/';
 }
 

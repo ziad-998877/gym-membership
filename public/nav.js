@@ -4,4 +4,5 @@ document.getElementById('nav').innerHTML =
   '<a href="/classes.html">Classes</a>' +
   '<a href="/plans.html">Plans</a>' +
   '<a href="/trainers.html">Trainers</a>' +
+  '<a href="/login.html">Login</a>' +
   '</nav></header>';

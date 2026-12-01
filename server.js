@@ -5,7 +5,13 @@ const app = express();
 
 app.use(express.json());
 
-app.use(express.static(path.join(__dirname, 'public')));
+// Don't auto-serve index.html at "/"
+app.use(express.static(path.join(__dirname, 'public'), { index: false }));
+
+// Root URL shows the login page first
+app.get('/', (req, res) => {
+    res.sendFile(path.join(__dirname, 'public', 'login.html'));
+});
 
 app.use('/api/auth', require('./routes/auth'));
 app.use('/api/plans', require('./routes/plans'));

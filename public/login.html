@@ -17,19 +17,44 @@
   </div>
 
   <script>
-    async function send(path) {
-      const res = await fetch('/api/auth/' + path, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          name: document.getElementById('email').value.split('@')[0],
-          email: document.getElementById('email').value,
-          password: document.getElementById('password').value
-        })
-      });
-      const data = await res.json();
-      document.getElementById('msg').textContent = data.message || data.error;
+    // Already logged in? Skip the login page.
+    if (localStorage.getItem('loggedIn')) {
+      window.location.href = '/index.html';
     }
+
+    async function send(path) {
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value;
+      const msg = document.getElementById('msg');
+
+      if (!email || !password) {
+        msg.textContent = 'Please enter email and password';
+        return;
+      }
+
+      try {
+        const res = await fetch('/api/auth/' + path, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            name: email.split('@')[0],
+            email,
+            password
+          })
+        });
+        const data = await res.json();
+        msg.textContent = data.message || data.error || '';
+
+        if (path === 'login' && res.ok && !data.error) {
+          localStorage.setItem('loggedIn', 'true');
+          if (data.token) localStorage.setItem('token', data.token);
+          window.location.href = '/index.html';
+        }
+      } catch (err) {
+        msg.textContent = 'Server error, please try again';
+      }
+    }
+
     document.getElementById('loginBtn').onclick = () => send('login');
     document.getElementById('registerBtn').onclick = () => send('register');
   </script>

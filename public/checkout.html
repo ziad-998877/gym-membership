@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Checkout - FitZone Gym</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div id="nav"></div>
+  <main>
+    <h1>Checkout</h1>
+    <div id="summary" class="card" style="margin: 0 auto 20px; width: 300px" hidden>
+      <h3 id="plan-name"></h3>
+      <p class="price" id="plan-price"></p>
+      <p id="plan-dates"></p>
+      <button id="confirm">Confirm subscription</button>
+    </div>
+    <p id="msg" role="status"></p>
+    <a href="/plans.html">Back to plans</a>
+  </main>
+
+  <script src="/nav.js"></script>
+  <script src="/js/api.js"></script>
+  <script>
+    // MEMBER 2: confirm the plan chosen on plans.html (?plan=<id>)
+    const el = id => document.getElementById(id);
+    const planId = new URLSearchParams(window.location.search).get('plan');
+
+    function showMessage(text, isError) {
+      el('msg').textContent = text;
+      el('msg').style.color = isError ? 'red' : 'green';
+    }
+
+    async function load() {
+      const plan = await api('/api/plans/' + encodeURIComponent(planId || ''));
+      const end = new Date();
+      end.setMonth(end.getMonth() + plan.months);
+
+      el('plan-name').textContent = plan.name;
+      el('plan-price').textContent = `$${plan.price}`;
+      el('plan-dates').textContent = `${new Date().toLocaleDateString()} to ${end.toLocaleDateString()}`;
+      el('summary').hidden = false;
+    }
+
+    el('confirm').addEventListener('click', async () => {
+      el('confirm').disabled = true;
+      try {
+        const sub = await api('/api/subscriptions', { method: 'POST', body: { planId } });
+        el('summary').hidden = true;
+        showMessage(`You are subscribed to ${sub.plan.name} until ${new Date(sub.endDate).toLocaleDateString()}`);
+      } catch (err) {
+        showMessage(err.message, true);
+        el('confirm').disabled = false;
+      }
+    });
+
+    load().catch(err => showMessage(err.message, true));
+  </script>
+</body>
+</html>

@@ -101,3 +101,14 @@ test('the price paid stays the same when the plan price changes', async () => {
   await plan.save();
   expect((await member.get('/api/subscriptions/me')).body[0].price).toBe(80);
 });
+test('only admins see everyone', async () => {
+  await subscribe(member);
+  expect((await member.get('/api/subscriptions')).statusCode).toBe(403);
+
+  const res = await admin.get('/api/subscriptions');
+  expect(res.statusCode).toBe(200);
+  expect(res.body.active).toBe(1);
+  expect(res.body.subscriptions[0].user).toMatchObject({ name: 'member', email: 'member@example.com' });
+  expect(res.body.subscriptions[0].user.password).toBeUndefined();
+  expect(res.body.subscriptions[0].plan.name).toBe('Quarterly');
+});

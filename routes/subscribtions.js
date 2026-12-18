@@ -43,3 +43,15 @@ router.post('/cancel', async (req, res) => {
   if (!sub) return res.status(409).json({ error: 'You have no active subscription' });
   res.json(sub);
 });
+// Admin: how many are active now, and the last 100 subscriptions
+router.get('/', isAdmin, async (req, res) => {
+  await Subscription.expireOld();
+  const [active, subscriptions] = await Promise.all([
+    Subscription.countDocuments({ status: 'active' }),
+    Subscription.find().sort({ startDate: -1 }).limit(100)
+      .populate('user', 'name email').populate('plan', 'name')
+  ]);
+  res.json({ active, subscriptions });
+});
+
+module.exports = router;

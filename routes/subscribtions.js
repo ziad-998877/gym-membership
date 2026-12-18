@@ -26,3 +26,20 @@ router.post('/', async (req, res) => {
     throw err;
   }
 });
+// My subscriptions, newest first
+router.get('/me', async (req, res) => {
+  await Subscription.expireOld();
+  res.json(await Subscription.find({ user: req.user._id }).sort({ startDate: -1 }).populate('plan'));
+});
+
+// Cancel my active subscription
+router.post('/cancel', async (req, res) => {
+  await Subscription.expireOld();
+  const sub = await Subscription.findOneAndUpdate(
+    { user: req.user._id, status: 'active' },
+    { status: 'cancelled' },
+    { returnDocument: 'after' }
+  );
+  if (!sub) return res.status(409).json({ error: 'You have no active subscription' });
+  res.json(sub);
+});

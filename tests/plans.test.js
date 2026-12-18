@@ -52,3 +52,35 @@ test('only admins can add, edit and remove plans', async () => {
   expect((await member.put(`/api/plans/${plan.id}`, { price: 1 })).statusCode).toBe(403);
   expect((await member.delete(`/api/plans/${plan.id}`)).statusCode).toBe(403);
 });
+test('admin adds a plan', async () => {
+  const res = await admin.post('/api/plans', { name: 'Quarterly', price: 80, months: 3 });
+  expect(res.statusCode).toBe(201);
+  expect(res.body).toMatchObject({ name: 'Quarterly', price: 80, months: 3, isActive: true });
+});
+
+test('a plan needs a name, a price and valid months', async () => {
+  expect((await admin.post('/api/plans', { name: 'No price', months: 1 })).statusCode).toBe(400);
+  expect((await admin.post('/api/plans', { ...monthly, price: -5 })).statusCode).toBe(400);
+  expect((await admin.post('/api/plans', { ...monthly, months: 0 })).statusCode).toBe(400);
+});
+
+test('two plans on sale cannot have the same name', async () => {
+  await admin.post('/api/plans', monthly);
+  expect((await admin.post('/api/plans', monthly)).statusCode).toBe(409);
+});
+
+test('admin edits a plan and only the sent fields change', async () => {
+  const plan = await Plan.create(monthly);
+  const res = await admin.put(`/api/plans/${plan.id}`, { price: 35 });
+  expect(res.statusCode).toBe(200);
+  expect(res.body).toMatchObject({ name: 'Monthly', price: 35, months: 1 });
+});
+
+test('removing a plan hides it, and its name can be used again', async () => {
+  const plan = await Plan.create(monthly);
+  expect((await admin.delete(`/api/plans/${plan.id}`)).statusCode).toBe(200);
+  expect((await request(app).get('/api/plans')).body).toHaveLength(0);
+  expect(await Plan.countDocuments()).toBe(1);
+
+  expect((await admin.post('/api/plans', monthly)).statusCode).toBe(201);
+});

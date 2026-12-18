@@ -33,3 +33,13 @@ function planFields(body = {}) {
   }
   return fields;
 }
+// Everyone: the plans on sale, cheapest first
+router.get('/', async (req, res) => {
+  res.json(await Plan.find({ isActive: true }).sort({ price: 1 }));
+});
+
+router.get('/:id', async (req, res) => {
+  const plan = await findPlan(req.params.id);
+  if (!plan) return res.status(404).json({ error: 'Plan not found' });
+  res.json(plan);
+});

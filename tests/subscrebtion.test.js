@@ -32,3 +32,72 @@ beforeEach(async () => {
 });
 
 const subscribe = who => who.post('/api/subscriptions', { planId: plan.id });
+test('every route needs a login', async () => {
+  expect((await request(app).get('/api/subscriptions')).statusCode).toBe(401);
+  expect((await request(app).get('/api/subscriptions/me')).statusCode).toBe(401);
+  expect((await request(app).post('/api/subscriptions')).statusCode).toBe(401);
+  expect((await request(app).post('/api/subscriptions/cancel')).statusCode).toBe(401);
+});
+
+test('subscribe to a plan', async () => {
+  const res = await subscribe(member);
+  expect(res.statusCode).toBe(201);
+  expect(res.body).toMatchObject({ user: member.id, price: 80, status: 'active' });
+  expect(res.body.plan.name).toBe('Quarterly');
+
+  const start = new Date(res.body.startDate);
+  start.setMonth(start.getMonth() + 3);
+  expect(new Date(res.body.endDate)).toEqual(start);
+});
+
+test('cannot subscribe to a missing or removed plan', async () => {
+  expect((await member.post('/api/subscriptions', { planId: '123' })).statusCode).toBe(404);
+  expect((await member.post('/api/subscriptions', {})).statusCode).toBe(404);
+
+  plan.isActive = false;
+  await plan.save();
+  expect((await subscribe(member)).statusCode).toBe(404);
+});
+
+test('cannot have two active subscriptions, even at the same moment', async () => {
+  const results = await Promise.all([1, 2, 3].map(() => subscribe(member)));
+  expect(results.map(r => r.statusCode).sort()).toEqual([201, 409, 409]);
+  expect(await Subscription.countDocuments()).toBe(1);
+});
+
+test('an ended subscription expires, then you can subscribe again', async () => {
+  await Subscription.create({
+    user: member.id, plan: plan.id, price: 80,
+    startDate: new Date('2020-01-01'), endDate: new Date('2020-04-01')
+  });
+  expect((await subscribe(member)).statusCode).toBe(201);
+
+  const mine = (await member.get('/api/subscriptions/me')).body;
+  expect(mine.map(s => s.status)).toEqual(['active', 'expired']);
+});
+
+test('/me returns only my subscriptions', async () => {
+  await subscribe(member);
+  await subscribe(admin);
+  const res = await member.get('/api/subscriptions/me');
+  expect(res.body).toHaveLength(1);
+  expect(res.body[0].user).toBe(member.id);
+});
+
+test('cancel my subscription', async () => {
+  expect((await member.post('/api/subscriptions/cancel')).statusCode).toBe(409);
+
+  await subscribe(member);
+  const res = await member.post('/api/subscriptions/cancel');
+  expect(res.statusCode).toBe(200);
+  expect(res.body.status).toBe('cancelled');
+
+  expect((await subscribe(member)).statusCode).toBe(201);
+});
+
+test('the price paid stays the same when the plan price changes', async () => {
+  await subscribe(member);
+  plan.price = 100;
+  await plan.save();
+  expect((await member.get('/api/subscriptions/me')).body[0].price).toBe(80);
+});

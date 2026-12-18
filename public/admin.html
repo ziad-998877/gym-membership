@@ -20,10 +20,32 @@
       <thead><tr><th>Member</th><th>Check in</th><th>Check out</th></tr></thead>
       <tbody id="attendance-rows"></tbody>
     </table>
+
+    <h2>Plans</h2>
+    <form id="plan-form">
+      <input id="plan-name" placeholder="Name" maxlength="40" required>
+      <input id="plan-price" type="number" min="0" placeholder="Price ($)" required>
+      <input id="plan-months" type="number" min="1" max="24" placeholder="Months" required>
+      <button type="submit" id="plan-save">Add plan</button>
+      <button type="button" id="plan-cancel">Clear</button>
+    </form>
+    <p id="plans-msg" role="status"></p>
+    <table style="margin: 0 auto 30px" cellpadding="8">
+      <thead><tr><th>Name</th><th>Price</th><th>Months</th><th></th></tr></thead>
+      <tbody id="plan-rows"></tbody>
+    </table>
+
+    <h2>Subscriptions</h2>
+    <p id="subs-summary"></p>
+    <table style="margin: 0 auto 30px" cellpadding="8">
+      <thead><tr><th>Member</th><th>Plan</th><th>Paid</th><th>Ends</th><th>Status</th></tr></thead>
+      <tbody id="sub-rows"></tbody>
+    </table>
   </main>
   <script src="/nav.js"></script>
   <script src="/admin.js"></script>
   <script src="/js/api.js"></script>
   <script src="/js/admin-attendance.js"></script>
+  <script src="/js/admin-plans.js"></script>
 </body>
 </html>

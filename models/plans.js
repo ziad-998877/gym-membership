@@ -12,3 +12,4 @@ const planSchema = new mongoose.Schema({
 planSchema.index({ name: 1 }, { unique: true, partialFilterExpression: { isActive: true } });
 
 module.exports = mongoose.model('Plan', planSchema);
+

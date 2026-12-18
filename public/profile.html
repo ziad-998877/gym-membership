@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My Profile - FitZone Gym</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div id="nav"></div>
+  <main>
+    <h1>My Profile</h1>
+    <p>Email: <span id="email"></span></p>
+    <p>Role: <span id="role"></span></p>
+    <p>Member since: <span id="since"></span></p>
+
+    <form id="profile-form">
+      <label for="name">Name</label>
+      <input id="name" maxlength="60" required>
+      <button type="submit">Save</button>
+    </form>
+    <p id="msg" role="status"></p>
+  </main>
+
+  <script src="/nav.js"></script>
+  <script src="/js/api.js"></script>
+  <script>
+    const el = id => document.getElementById(id);
+
+    function show(user) {
+      el('name').value = user.name;
+      el('email').textContent = user.email;
+      el('role').textContent = user.role;
+      el('since').textContent = new Date(user.createdAt).toLocaleDateString();
+    }
+
+    function showMessage(text, isError) {
+      el('msg').textContent = text;
+      el('msg').style.color = isError ? 'red' : 'green';
+    }
+
+    el('profile-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      try {
+        show(await api('/api/auth/me', { method: 'PUT', body: { name: el('name').value } }));
+        showMessage('Saved');
+      } catch (err) {
+        showMessage(err.message, true);
+      }
+    });
+
+    api('/api/auth/me').then(show).catch(err => showMessage(err.message, true));
+  </script>
+</body>
+</html>

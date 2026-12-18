@@ -19,11 +19,20 @@ app.use('/api/classes', require('./routes/classes'));
 app.use('/api/trainers', require('./routes/trainers'));
 app.use('/api/contact', require('./routes/contact'));
 
-const PORT = process.env.PORT || 3000;
-
 if (require.main === module) {
-    app.listen(PORT, () => {
-        console.log(`Server running on http://localhost:${PORT}`);
+    require('dotenv').config({ quiet: true });
+    const connectDB = require('./config/db');
+
+    // Don't accept requests until the database is ready
+    (async () => {
+        if (!process.env.JWT_SECRET) throw new Error('JWT_SECRET is missing, see .env.example');
+        await connectDB();
+        app.listen(process.env.PORT || 3000, () => {
+            console.log(`Server running on http://localhost:${process.env.PORT || 3000}`);
+        });
+    })().catch(err => {
+        console.error('Could not start:', err.message);
+        process.exit(1);
     });
 }
 

@@ -43,3 +43,24 @@ router.get('/:id', async (req, res) => {
   if (!plan) return res.status(404).json({ error: 'Plan not found' });
   res.json(plan);
 });
+// Admin: add, edit and remove plans
+router.post('/', verifyToken, isAdmin, async (req, res) => {
+  await savePlan(res, new Plan(planFields(req.body)), 201);
+});
+
+router.put('/:id', verifyToken, isAdmin, async (req, res) => {
+  const plan = await findPlan(req.params.id);
+  if (!plan) return res.status(404).json({ error: 'Plan not found' });
+  plan.set(planFields(req.body));
+  await savePlan(res, plan, 200);
+});
+
+router.delete('/:id', verifyToken, isAdmin, async (req, res) => {
+  const plan = await findPlan(req.params.id);
+  if (!plan) return res.status(404).json({ error: 'Plan not found' });
+  plan.isActive = false;
+  await plan.save();
+  res.json({ message: `${plan.name} removed` });
+});
+
+module.exports = router;

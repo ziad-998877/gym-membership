@@ -14,6 +14,7 @@ app.get('/', (req, res) => {
 });
 
 app.use('/api/auth', require('./routes/auth'));
+app.use('/api/attendance', require('./routes/attendance'));
 app.use('/api/plans', require('./routes/plans'));
 app.use('/api/classes', require('./routes/classes'));
 app.use('/api/trainers', require('./routes/trainers'));

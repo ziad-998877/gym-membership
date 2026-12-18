@@ -59,3 +59,15 @@ async function load() {
     row.insertCell().textContent = s.status;
   });
 }
+el('cancel').addEventListener('click', async () => {
+  if (!confirm('Cancel your subscription?')) return;
+  try {
+    await api('/api/subscriptions/cancel', { method: 'POST' });
+    showMessage('Subscription cancelled');
+  } catch (err) {
+    showMessage(err.message, true);
+  }
+  await load().catch(err => showMessage(err.message, true));
+});
+
+load().catch(err => showMessage('Could not load plans: ' + err.message, true));

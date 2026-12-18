@@ -49,6 +49,20 @@
     });
   }
 
+  async function loadSubscriptions() {
+    const { active, subscriptions } = await api('/api/subscriptions');
+    el('subs-summary').textContent = 'Active subscriptions: ' + active;
+    el('sub-rows').innerHTML = '';
+    subscriptions.forEach(s => {
+      const row = el('sub-rows').insertRow();
+      row.insertCell().textContent = s.user ? `${s.user.name} (${s.user.email})` : 'Deleted user';
+      row.insertCell().textContent = s.plan ? s.plan.name : '-';
+      row.insertCell().textContent = `$${s.price}`;
+      row.insertCell().textContent = new Date(s.endDate).toLocaleDateString();
+      row.insertCell().textContent = s.status;
+    });
+  }
+
   el('plan-form').addEventListener('submit', async (e) => {
     e.preventDefault();
     const body = {
@@ -70,4 +84,5 @@
   el('plan-cancel').addEventListener('click', resetForm);
 
   loadPlans().catch(err => showMessage(err.message, true));
+  loadSubscriptions().catch(err => { el('subs-summary').textContent = err.message; });
 })();

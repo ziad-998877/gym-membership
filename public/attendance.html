@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My Attendance - FitZone Gym</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div id="nav"></div>
+  <main>
+    <h1>My Attendance</h1>
+    <p id="status">Loading...</p>
+    <button id="toggle" hidden></button>
+    <p id="msg" role="status"></p>
+
+    <h2>My visits</h2>
+    <table style="margin: 0 auto 30px" cellpadding="8">
+      <thead><tr><th>Check in</th><th>Check out</th></tr></thead>
+      <tbody id="visits"></tbody>
+    </table>
+  </main>
+
+  <script src="/nav.js"></script>
+  <script src="/js/api.js"></script>
+  <script>
+    const el = id => document.getElementById(id);
+    let inside = false;
+
+    function showError(err) {
+      el('msg').textContent = err.message;
+      el('msg').style.color = 'red';
+    }
+
+    async function load() {
+      const visits = await api('/api/attendance/me');
+      inside = visits.some(v => !v.checkOut);
+      el('status').textContent = inside ? 'You are in the gym' : 'You are not in the gym';
+      el('toggle').textContent = inside ? 'Check out' : 'Check in';
+      el('toggle').hidden = false;
+
+      el('visits').innerHTML = '';
+      visits.forEach(v => {
+        const row = el('visits').insertRow();
+        row.insertCell().textContent = new Date(v.checkIn).toLocaleString();
+        row.insertCell().textContent = v.checkOut ? new Date(v.checkOut).toLocaleString() : '-';
+      });
+    }
+
+    el('toggle').addEventListener('click', async () => {
+      el('msg').textContent = '';
+      el('toggle').disabled = true;
+      try {
+        await api('/api/attendance/' + (inside ? 'check-out' : 'check-in'), { method: 'POST' });
+      } catch (err) {
+        showError(err);
+      }
+      await load().catch(showError);
+      el('toggle').disabled = false;
+    });
+
+    load().catch(showError);
+  </script>
+</body>
+</html>

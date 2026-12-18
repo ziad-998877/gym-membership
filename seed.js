@@ -36,6 +36,7 @@ async function seedAdmin() {
 async function seed() {
   await connectDB();
   await seedAdmin();
+  await seedPlans();
   // Other members: call your own seed function here
 }
 

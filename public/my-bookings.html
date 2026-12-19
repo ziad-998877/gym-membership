@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My Bookings - FitZone Gym</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div id="nav"></div>
+  <main>
+    <h1>My Bookings</h1>
+    <p><a href="/classes.html">Book a class</a></p>
+    <p id="msg" role="status"></p>
+    <div id="bookings" class="cards"></div>
+  </main>
+
+  <script src="/nav.js"></script>
+  <script src="/js/api.js"></script>
+  <script>
+    const list = document.getElementById('bookings');
+    const msg = document.getElementById('msg');
+
+    function showMessage(text, isError) {
+      msg.textContent = text;
+      msg.style.color = isError ? 'red' : 'green';
+    }
+
+    async function cancel(id, button) {
+      button.disabled = true;
+      try {
+        showMessage((await api('/api/bookings/' + id, { method: 'DELETE' })).message);
+      } catch (err) {
+        showMessage(err.message, true);
+      }
+      await load();
+    }
+
+    async function load() {
+      try {
+        const bookings = await api('/api/bookings/me');
+        list.innerHTML = '';
+        bookings.forEach(b => {
+          const card = document.createElement('div');
+          card.className = 'card';
+          const title = document.createElement('h3');
+          title.textContent = b.gymClass ? b.gymClass.name : 'Deleted class';
+          const time = document.createElement('p');
+          time.textContent = b.gymClass ? b.gymClass.time : '';
+          const button = document.createElement('button');
+          button.textContent = 'Cancel';
+          button.addEventListener('click', () => cancel(b._id, button));
+          card.append(title, time, button);
+          list.appendChild(card);
+        });
+        if (!bookings.length) list.textContent = 'You have no bookings yet.';
+      } catch (err) {
+        showMessage(err.message, true);
+      }
+    }
+
+    load();
+  </script>
+</body>
+</html> 

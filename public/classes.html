@@ -1,10 +1,9 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Class Schedule - GymApp</title>
+  <title>Class Schedule - FitZone Gym</title>
   <link rel="stylesheet" href="/style.css">
 </head>
 <body>
@@ -12,17 +11,13 @@
 
   <main>
     <h1>Class Schedule</h1>
-
-    <div class="card">
-      <input id="email" type="email" placeholder="Your email">
-    </div>
-
-    <div id="classes"></div>
-
-    <p class="msg" id="msg"></p>
+    <p><a href="/my-bookings.html">My bookings</a></p>
+    <p id="msg" role="status"></p>
+    <div id="classes" class="cards"></div>
   </main>
 
   <script src="/nav.js"></script>
+  <script src="/js/api.js"></script>
   <script src="/classes.js"></script>
 </body>
-</html>
+</html> 

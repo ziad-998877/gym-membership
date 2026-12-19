@@ -1,63 +1,29 @@
-
 // MEMBER 3: Classes page logic
-
 const classesDiv = document.getElementById('classes');
 const msg = document.getElementById('msg');
-const emailInput = document.getElementById('email');
 
-// Display messages
 function showMessage(text, isError) {
   msg.textContent = text;
   msg.style.color = isError ? 'red' : 'green';
 }
 
-// Book a class
-async function book(classId) {
-  const email = emailInput.value.trim();
-
-  if (!email) {
-    showMessage('Please enter your email first.', true);
-    return;
-  }
-
+async function book(classId, button) {
+  button.disabled = true;
   try {
-    const res = await fetch('/api/classes/book', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify({ email, classId })
-    });
-
-    const data = await res.json();
-
-    showMessage(
-      res.ok ? data.message : data.error,
-      !res.ok
-    );
-
-    if (res.ok) {
-      loadClasses();
-    }
-
+    const data = await api('/api/bookings', { method: 'POST', body: { classId } });
+    showMessage(data.message);
   } catch (err) {
-    showMessage('Network error. Please try again.', true);
+    showMessage(err.message, true);
   }
+  await loadClasses();
 }
 
-// Load available classes
 async function loadClasses() {
   try {
-    const res = await fetch('/api/classes');
-
-    if (!res.ok) {
-      throw new Error('Request failed');
-    }
-
-    const classes = await res.json();
+    const [classes, bookings] = await Promise.all([api('/api/classes'), api('/api/bookings/me')]);
+    const mine = new Set(bookings.map(b => b.gymClass?._id));
 
     classesDiv.innerHTML = '';
-
     classes.forEach(gymClass => {
       const card = document.createElement('div');
       card.className = 'card';
@@ -69,28 +35,21 @@ async function loadClasses() {
       time.textContent = gymClass.time;
 
       const spots = document.createElement('p');
-      spots.textContent =
-        `${gymClass.spotsLeft} of ${gymClass.capacity} spots left`;
+      spots.textContent = `${gymClass.spotsLeft} of ${gymClass.capacity} spots left`;
 
       const button = document.createElement('button');
-      button.textContent = gymClass.spotsLeft > 0
-        ? 'Book'
-        : 'Fully Booked';
-
-      button.disabled = gymClass.spotsLeft <= 0;
-
-      button.addEventListener('click', () => {
-        book(gymClass.id);
-      });
+      const booked = mine.has(gymClass.id);
+      button.textContent = booked ? 'Booked' : gymClass.spotsLeft > 0 ? 'Book' : 'Fully Booked';
+      button.disabled = booked || gymClass.spotsLeft <= 0;
+      button.addEventListener('click', () => book(gymClass.id, button));
 
       card.append(title, time, spots, button);
       classesDiv.appendChild(card);
     });
-
+    if (!classes.length) classesDiv.textContent = 'No classes yet.';
   } catch (err) {
-    showMessage('Could not load classes.', true);
+    showMessage(err.message, true);
   }
 }
 
-// Start loading classes
-loadClasses();
+loadClasses();  

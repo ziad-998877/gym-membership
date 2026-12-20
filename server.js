@@ -18,6 +18,7 @@ app.use('/api/attendance', require('./routes/attendance'));
 app.use('/api/plans', require('./routes/plans'));
 app.use('/api/classes', require('./routes/classes'));
 app.use('/api/trainers', require('./routes/trainers'));
+app.use('/api/reviews', require('./routes/reviews'));
 app.use('/api/contact', require('./routes/contact'));
 
 if (require.main === module) {

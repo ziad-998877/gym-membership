@@ -5,6 +5,8 @@ const bcrypt = require('bcryptjs');
 const connectDB = require('./config/db');
 const User = require('./models/User');
 const Plan = require('./models/Plan');
+const Class = require('./models/Class');
+
 // M2: the membership plans (safe to run again, it updates the same plans)
 async function seedPlans() {
   const plans = [
@@ -19,7 +21,6 @@ async function seedPlans() {
 }
 
 // M1: the admin account (safe to run again, it updates the same user)
-
 async function seedAdmin() {
   const { ADMIN_EMAIL, ADMIN_PASSWORD } = process.env;
   if (!ADMIN_EMAIL || !ADMIN_PASSWORD) {
@@ -33,10 +34,25 @@ async function seedAdmin() {
   console.log('Admin account ready');
 }
 
+// M3: the starting classes (safe to run again, existing classes are not changed)
+async function seedClasses() {
+  const classes = [
+    { name: 'Yoga', time: 'Monday 10:00 AM', capacity: 15 },
+    { name: 'Boxing', time: 'Tuesday 5:00 PM', capacity: 12 },
+    { name: 'CrossFit', time: 'Wednesday 6:00 PM', capacity: 10 },
+    { name: 'Zumba', time: 'Thursday 4:00 PM', capacity: 20 }
+  ];
+  for (const gymClass of classes) {
+    await Class.updateOne({ name: gymClass.name }, { $setOnInsert: gymClass }, { upsert: true });
+  }
+  console.log('Classes ready');
+}
+
 async function seed() {
   await connectDB();
   await seedAdmin();
   await seedPlans();
+  await seedClasses();
   // Other members: call your own seed function here
 }
 
@@ -45,4 +61,4 @@ seed()
     console.error('Seed failed:', err.message);
     process.exitCode = 1;
   })
-  .finally(() => mongoose.disconnect());
+  .finally(() => mongoose.disconnect()); 

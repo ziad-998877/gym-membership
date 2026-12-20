@@ -18,6 +18,7 @@ app.use('/api/attendance', require('./routes/attendance'));
 app.use('/api/plans', require('./routes/plans'));
 app.use('/api/subscriptions', require('./routes/subscriptions'));
 app.use('/api/classes', require('./routes/classes'));
+app.use('/api/bookings', require('./routes/bookings')); 
 app.use('/api/trainers', require('./routes/trainers'));
 app.use('/api/contact', require('./routes/contact'));
 

@@ -41,11 +41,31 @@
       <thead><tr><th>Member</th><th>Plan</th><th>Paid</th><th>Ends</th><th>Status</th></tr></thead>
       <tbody id="sub-rows"></tbody>
     </table>
+
+    <h2>Classes</h2>
+    <form id="class-form">
+      <input name="name" placeholder="Class name" aria-label="Class name" maxlength="60" required>
+      <input name="time" placeholder="Monday 10:00 AM" aria-label="Day and time" maxlength="60" required>
+      <input name="capacity" type="number" min="1" max="500" placeholder="Capacity" aria-label="Capacity" required>
+      <button type="submit" id="class-submit">Add class</button>
+    </form>
+    <p id="class-msg" role="status"></p>
+    <table style="margin: 0 auto 30px" cellpadding="8">
+      <thead><tr><th>Class</th><th>Time</th><th>Booked</th><th>Actions</th></tr></thead>
+      <tbody id="class-rows"></tbody>
+    </table>
+
+    <h2>Class bookings</h2>
+    <table style="margin: 0 auto 30px" cellpadding="8">
+      <thead><tr><th>Member</th><th>Class</th><th>Booked on</th></tr></thead>
+      <tbody id="booking-rows"></tbody>
+    </table>
   </main>
   <script src="/nav.js"></script>
   <script src="/admin.js"></script>
   <script src="/js/api.js"></script>
   <script src="/js/admin-attendance.js"></script>
   <script src="/js/admin-plans.js"></script>
+  <script src="/js/admin-classes.js"></script>
 </body>
-</html>
+</html> 

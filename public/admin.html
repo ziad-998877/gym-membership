@@ -14,6 +14,19 @@
     <h2>Contact messages</h2>
     <div id="messages"></div>
 
+    <h2>Trainers</h2>
+    <form id="trainer-form">
+      <input name="name" placeholder="Name" aria-label="Trainer name" maxlength="60" required>
+      <input name="speciality" placeholder="Speciality" aria-label="Speciality" maxlength="60" required>
+      <input name="bio" placeholder="Short bio" aria-label="Short bio" maxlength="300">
+      <button type="submit" id="trainer-submit">Add trainer</button>
+    </form>
+    <p id="trainer-msg" role="status"></p>
+    <table style="margin: 0 auto 30px" cellpadding="8">
+      <thead><tr><th>Name</th><th>Speciality</th><th>Rating</th><th>Actions</th></tr></thead>
+      <tbody id="trainer-rows"></tbody>
+    </table>
+
     <h2>Attendance</h2>
     <p id="attendance-summary"></p>
     <table style="margin: 0 auto 30px" cellpadding="8">
@@ -64,6 +77,7 @@
   <script src="/nav.js"></script>
   <script src="/admin.js"></script>
   <script src="/js/api.js"></script>
+  <script src="/js/admin-trainers.js"></script>
   <script src="/js/admin-attendance.js"></script>
   <script src="/js/admin-plans.js"></script>
   <script src="/js/admin-classes.js"></script>

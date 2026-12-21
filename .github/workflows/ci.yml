@@ -17,3 +17,12 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
+
+  # Deploys to Render only when tests pass on a push to main (never on pull requests)
+  deploy:
+    needs: test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger Render deploy
+        run: curl -fsS -X POST "${{ secrets.RENDER_DEPLOY_HOOK_URL }}"

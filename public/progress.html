@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My Progress - FitZone Gym</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div id="nav"></div>
+  <main>
+    <h1>My Progress</h1>
+    <p id="summary">Loading...</p>
+
+    <form id="progress-form">
+      <input name="weightKg" type="number" step="0.1" min="20" max="400" placeholder="Weight (kg)" aria-label="Weight in kg" required>
+      <input name="bodyFat" type="number" step="0.1" min="1" max="75" placeholder="Body fat % (optional)" aria-label="Body fat percent">
+      <input name="date" type="date" aria-label="Date">
+      <input name="note" placeholder="Note (optional)" aria-label="Note" maxlength="200">
+      <button type="submit" id="add">Add entry</button>
+    </form>
+    <p id="progress-msg" role="status"></p>
+
+    <h2>History</h2>
+    <table style="margin: 0 auto 30px" cellpadding="8">
+      <thead><tr><th>Date</th><th>Weight</th><th>Body fat</th><th>Note</th><th></th></tr></thead>
+      <tbody id="entries"></tbody>
+    </table>
+  </main>
+
+  <script src="/nav.js"></script>
+  <script src="/js/api.js"></script>
+  <script>
+    const el = id => document.getElementById(id);
+    const form = el('progress-form');
+    form.elements.date.max = new Date().toISOString().slice(0, 10); // no future dates
+
+    function show(text, isError = false) {
+      el('progress-msg').textContent = text;
+      el('progress-msg').style.color = isError ? 'red' : 'green';
+    }
+    const showError = err => show(err.message, true);
+
+    async function load() {
+      const { entries, change } = await api('/api/progress/me');
+      if (!entries.length) el('summary').textContent = 'No entries yet. Add your first weight below.';
+      else if (change === null) el('summary').textContent = `Current weight: ${entries[0].weightKg} kg`;
+      else {
+        const sign = change > 0 ? '+' : '';
+        el('summary').textContent = `Current weight: ${entries[0].weightKg} kg (${sign}${change} kg since your first entry)`;
+      }
+
+      el('entries').innerHTML = '';
+      entries.forEach(e => {
+        const row = el('entries').insertRow();
+        row.insertCell().textContent = new Date(e.date).toLocaleDateString();
+        row.insertCell().textContent = e.weightKg + ' kg';
+        row.insertCell().textContent = e.bodyFat === null ? '-' : e.bodyFat + ' %';
+        row.insertCell().textContent = e.note || '-';
+        const remove = document.createElement('button');
+        remove.textContent = 'Delete';
+        remove.onclick = async () => {
+          if (!confirm('Delete this entry?')) return;
+          try {
+            await api('/api/progress/' + e._id, { method: 'DELETE' });
+            await load();
+            show('Entry deleted');
+          } catch (err) {
+            showError(err);
+          }
+        };
+        row.insertCell().append(remove);
+      });
+    }
+
+    form.addEventListener('submit', async event => {
+      event.preventDefault();
+      el('add').disabled = true;
+      try {
+        await api('/api/progress', { method: 'POST', body: Object.fromEntries(new FormData(form)) });
+        form.reset();
+        await load();
+        show('Entry added');
+      } catch (err) {
+        showError(err);
+      }
+      el('add').disabled = false;
+    });
+
+    load().catch(showError);
+  </script>
+</body>
+</html>

@@ -7,6 +7,7 @@ const connectDB = require('./config/db');
 const User = require('./models/User');
 const Plan = require('./models/Plan');
 const Class = require('./models/Class');
+const Message = require('./models/Message');
 
 // M2: the membership plans (safe to run again, it updates the same plans)
 async function seedPlans() {
@@ -63,12 +64,25 @@ async function seedClasses() {
   console.log('Classes ready');
 }
 
+// M5: sample contact messages for the admin dashboard (safe to run again, no duplicates)
+async function seedMessages() {
+  const messages = [
+    { name: 'Mona Adel', email: 'mona@example.com', message: 'What are your opening hours on Friday?' },
+    { name: 'Youssef Samir', email: 'youssef@example.com', message: 'Do you offer a student discount?' }
+  ];
+  for (const msg of messages) {
+    await Message.updateOne({ email: msg.email, message: msg.message }, { $setOnInsert: msg }, { upsert: true });
+  }
+  console.log('Messages ready');
+}
+
 async function seed() {
   await connectDB();
   await seedTrainers();
   await seedAdmin();
   await seedPlans();
   await seedClasses();
+  await seedMessages();
   // Other members: call your own seed function here
 }
 

@@ -95,3 +95,28 @@ footer {
   color: white;
   padding: 15px;
 }
+/* M5: page layout, cards that are links, unread messages */
+main {
+  padding: 20px;
+}
+
+.link-card {
+  color: inherit;
+  text-decoration: none;
+}
+
+.link-card:hover {
+  border-color: #e63946;
+}
+
+.card.unread {
+  border: 2px solid #e63946;
+}
+
+table {
+  border-collapse: collapse;
+}
+
+th, td {
+  border-bottom: 1px solid #ddd;
+}

@@ -16,7 +16,8 @@ document.getElementById('nav').innerHTML =
   '<a href="/my-bookings.html">My Bookings</a>' + 
   '<a href="/plans.html">Plans</a>' +
   '<a href="/trainers.html">Trainers</a>' +
-  '<a href="/index.html#contact">Contact</a>' +
+  '<a href="/progress.html">Progress</a>' +
+  '<a href="/contact.html">Contact</a>' +
   '<a href="/attendance.html">Attendance</a>' +
   '<a href="/profile.html">Profile</a>' +
   '<a href="#" onclick="logout(); return false;">Logout</a>' +

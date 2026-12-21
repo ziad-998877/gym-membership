@@ -12,7 +12,14 @@
     <h1>Admin Dashboard</h1>
     <div id="stats"></div>
     <h2>Contact messages</h2>
-    <div id="messages"></div>
+    <div id="messages" class="cards"></div>
+
+    <h2>Member progress</h2>
+    <p id="progress-msg" role="status"></p>
+    <table style="margin: 0 auto 30px" cellpadding="8">
+      <thead><tr><th>Member</th><th>Date</th><th>Weight</th><th>Body fat</th></tr></thead>
+      <tbody id="progress-rows"></tbody>
+    </table>
 
     <h2>Trainers</h2>
     <form id="trainer-form">
@@ -75,8 +82,8 @@
     </table>
   </main>
   <script src="/nav.js"></script>
-  <script src="/admin.js"></script>
   <script src="/js/api.js"></script>
+  <script src="/js/admin-contact.js"></script>
   <script src="/js/admin-trainers.js"></script>
   <script src="/js/admin-attendance.js"></script>
   <script src="/js/admin-plans.js"></script>

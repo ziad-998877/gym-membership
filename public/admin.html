@@ -12,7 +12,27 @@
     <h1>Admin Dashboard</h1>
     <div id="stats"></div>
     <h2>Contact messages</h2>
-    <div id="messages"></div>
+    <div id="messages" class="cards"></div>
+
+    <h2>Member progress</h2>
+    <p id="progress-msg" role="status"></p>
+    <table style="margin: 0 auto 30px" cellpadding="8">
+      <thead><tr><th>Member</th><th>Date</th><th>Weight</th><th>Body fat</th></tr></thead>
+      <tbody id="progress-rows"></tbody>
+    </table>
+
+    <h2>Trainers</h2>
+    <form id="trainer-form">
+      <input name="name" placeholder="Name" aria-label="Trainer name" maxlength="60" required>
+      <input name="speciality" placeholder="Speciality" aria-label="Speciality" maxlength="60" required>
+      <input name="bio" placeholder="Short bio" aria-label="Short bio" maxlength="300">
+      <button type="submit" id="trainer-submit">Add trainer</button>
+    </form>
+    <p id="trainer-msg" role="status"></p>
+    <table style="margin: 0 auto 30px" cellpadding="8">
+      <thead><tr><th>Name</th><th>Speciality</th><th>Rating</th><th>Actions</th></tr></thead>
+      <tbody id="trainer-rows"></tbody>
+    </table>
 
     <h2>Attendance</h2>
     <p id="attendance-summary"></p>
@@ -20,10 +40,53 @@
       <thead><tr><th>Member</th><th>Check in</th><th>Check out</th></tr></thead>
       <tbody id="attendance-rows"></tbody>
     </table>
+
+    <h2>Plans</h2>
+    <form id="plan-form">
+      <input id="plan-name" placeholder="Name" maxlength="40" required>
+      <input id="plan-price" type="number" min="0" placeholder="Price ($)" required>
+      <input id="plan-months" type="number" min="1" max="24" placeholder="Months" required>
+      <button type="submit" id="plan-save">Add plan</button>
+      <button type="button" id="plan-cancel">Clear</button>
+    </form>
+    <p id="plans-msg" role="status"></p>
+    <table style="margin: 0 auto 30px" cellpadding="8">
+      <thead><tr><th>Name</th><th>Price</th><th>Months</th><th></th></tr></thead>
+      <tbody id="plan-rows"></tbody>
+    </table>
+
+    <h2>Subscriptions</h2>
+    <p id="subs-summary"></p>
+    <table style="margin: 0 auto 30px" cellpadding="8">
+      <thead><tr><th>Member</th><th>Plan</th><th>Paid</th><th>Ends</th><th>Status</th></tr></thead>
+      <tbody id="sub-rows"></tbody>
+    </table>
+
+    <h2>Classes</h2>
+    <form id="class-form">
+      <input name="name" placeholder="Class name" aria-label="Class name" maxlength="60" required>
+      <input name="time" placeholder="Monday 10:00 AM" aria-label="Day and time" maxlength="60" required>
+      <input name="capacity" type="number" min="1" max="500" placeholder="Capacity" aria-label="Capacity" required>
+      <button type="submit" id="class-submit">Add class</button>
+    </form>
+    <p id="class-msg" role="status"></p>
+    <table style="margin: 0 auto 30px" cellpadding="8">
+      <thead><tr><th>Class</th><th>Time</th><th>Booked</th><th>Actions</th></tr></thead>
+      <tbody id="class-rows"></tbody>
+    </table>
+
+    <h2>Class bookings</h2>
+    <table style="margin: 0 auto 30px" cellpadding="8">
+      <thead><tr><th>Member</th><th>Class</th><th>Booked on</th></tr></thead>
+      <tbody id="booking-rows"></tbody>
+    </table>
   </main>
   <script src="/nav.js"></script>
-  <script src="/admin.js"></script>
   <script src="/js/api.js"></script>
+  <script src="/js/admin-contact.js"></script>
+  <script src="/js/admin-trainers.js"></script>
   <script src="/js/admin-attendance.js"></script>
+  <script src="/js/admin-plans.js"></script>
+  <script src="/js/admin-classes.js"></script>
 </body>
-</html>
+</html> 

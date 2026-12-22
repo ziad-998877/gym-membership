@@ -11,19 +11,19 @@
 
   <section class="hero">
     <h2>Get Stronger. Get Fitter.</h2>
-    <p>Your fitness journey starts here.</p>
-    <a class="button" href="#contact">Contact Us</a>
+    <p id="welcome">Your fitness journey starts here.</p>
+    <a class="button" href="/plans.html">See our plans</a>
   </section>
 
-  <section id="contact">
-    <h2>Contact Us</h2>
-    <form id="contact-form">
-      <input type="text" name="name" placeholder="Your name" required>
-      <input type="email" name="email" placeholder="Your email" required>
-      <textarea name="message" placeholder="Your message" required></textarea>
-      <button type="submit">Send</button>
-    </form>
-    <p id="message"></p>
+  <section>
+    <h2>What you can do</h2>
+    <div class="cards">
+      <a class="card link-card" href="/classes.html"><h3>Classes</h3><p>Book yoga, boxing, CrossFit and more.</p></a>
+      <a class="card link-card" href="/trainers.html"><h3>Trainers</h3><p>Meet our trainers and read reviews.</p></a>
+      <a class="card link-card" href="/attendance.html"><h3>Attendance</h3><p>Check in and out of the gym.</p></a>
+      <a class="card link-card" href="/progress.html"><h3>Progress</h3><p>Track your weight over time.</p></a>
+      <a class="card link-card" href="/contact.html"><h3>Contact</h3><p>Questions? Send us a message.</p></a>
+    </div>
   </section>
 
   <footer>
@@ -31,19 +31,19 @@
   </footer>
 
   <script src="/nav.js"></script>
+  <script src="/js/api.js"></script>
   <script>
-    document.getElementById('contact-form').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const data = Object.fromEntries(new FormData(e.target));
-      const res = await fetch('/api/contact', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(data)
-      });
-      document.getElementById('message').textContent =
-        res.ok ? 'Thanks! We got your message.' : 'Something went wrong.';
-      if (res.ok) e.target.reset();
-    });
+    // Greet the member by name, and show admins the way to the dashboard
+    api('/api/auth/me').then(me => {
+      document.getElementById('welcome').textContent = `Welcome back, ${me.name}!`;
+      if (me.role === 'admin') {
+        const link = document.createElement('a');
+        link.className = 'button';
+        link.href = '/admin.html';
+        link.textContent = 'Admin dashboard';
+        document.querySelector('.hero').append(' ', link);
+      }
+    }).catch(() => {});
   </script>
 </body>
 </html>

@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Contact Us - FitZone Gym</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div id="nav"></div>
+  <main>
+    <h1>Contact Us</h1>
+    <p>Send us a question or feedback and we will reply by email.</p>
+    <form id="contact-form">
+      <input name="name" placeholder="Your name" aria-label="Your name" maxlength="60" required>
+      <input name="email" type="email" placeholder="Your email" aria-label="Your email" maxlength="100" required>
+      <textarea name="message" rows="5" placeholder="Your message" aria-label="Your message" maxlength="1000" required></textarea>
+      <button type="submit" id="send">Send</button>
+    </form>
+    <p id="contact-msg" role="status"></p>
+  </main>
+
+  <script src="/nav.js"></script>
+  <script src="/js/api.js"></script>
+  <script>
+    const form = document.getElementById('contact-form');
+    const msg = document.getElementById('contact-msg');
+    const send = document.getElementById('send');
+
+    // Fill in the name and email of the logged-in member
+    api('/api/auth/me').then(me => {
+      form.elements.name.value = me.name;
+      form.elements.email.value = me.email;
+    }).catch(() => {});
+
+    form.addEventListener('submit', async event => {
+      event.preventDefault();
+      send.disabled = true;
+      try {
+        const data = await api('/api/contact', { method: 'POST', body: Object.fromEntries(new FormData(form)) });
+        msg.textContent = data.message;
+        msg.style.color = 'green';
+        form.elements.message.value = '';
+      } catch (err) {
+        msg.textContent = err.message;
+        msg.style.color = 'red';
+      }
+      send.disabled = false;
+    });
+  </script>
+</body>
+</html>

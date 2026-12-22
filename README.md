@@ -2,9 +2,29 @@
 
 [![CI](https://github.com/ziad-998877/gym-membership/actions/workflows/ci.yml/badge.svg)](https://github.com/ziad-998877/gym-membership/actions/workflows/ci.yml)
 
-Gym website built with Node.js, Express and MongoDB.
+FitZone Gym is a website where gym members manage their membership online, and admins manage the gym from one dashboard. It is built with Node.js, Express and MongoDB.
 
 **Live site:** https://gym-membership-exlr.onrender.com (free instance, the first visit can take up to a minute to wake up)
+
+## Features
+
+| Member | Features |
+|---|---|
+| Yousef (Member 1) | Accounts and profile, attendance (check-in and check-out) |
+| Ziad (Member 2) | Membership plans, subscriptions |
+| Adam (Member 3) | Class schedule, class bookings |
+| Ali (Member 4) | Trainers and BMI calculator, trainer reviews |
+| Omar (Member 5) | Contact messages, progress tracking |
+
+Admins can also manage plans, classes, trainers and messages at `/admin.html`.
+
+## Documentation
+
+- [Software Requirements Specification](docs/SRS.md)
+- [UML diagrams](docs/DIAGRAMS.md)
+- [Technical documentation](docs/TECHNICAL.md)
+- [Testing](docs/TESTING.md)
+- Scrum: [milestones](docs/scrum/milestones.md), [meeting 1](docs/scrum/meeting-1.md), [meeting 2](docs/scrum/meeting-2.md)
 
 ## Deployment (CI/CD)
 

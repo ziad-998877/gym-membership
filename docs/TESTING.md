@@ -1,186 +1,92 @@
-# Technical Documentation
+# Testing
 
-## 1. Architecture
+## 1. Approach
 
-FitZone Gym is a client-server web application. One Express server serves the web pages and the REST API.
-
-```
-Browser (HTML, CSS, JavaScript)
-   |  JSON over HTTP, with the login token
-Express server (server.js)
-   |  middleware/auth.js  checks the token and the role
-   |  routes/             handles each request
-   |  models/             defines and validates the data
-MongoDB (Atlas)
-```
-
-| Layer | Folder | Responsibility |
+| Level | Used | How |
 |---|---|---|
-| Pages | `public/` | What the user sees. `js/api.js` sends every authenticated request. |
-| Routes | `routes/` | Request handling and business rules, one file per feature |
-| Middleware | `middleware/` | Login and admin checks |
-| Models | `models/` | Mongoose schemas, validation and indexes |
-| Configuration | `config/db.js` | The database connection |
-| Tests | `tests/` | API integration tests, one file per feature |
+| Integration testing (API) | Yes, automated | Each test sends an HTTP request to the Express app and checks the response. The request passes through the route, the authentication middleware and the database together. |
+| Manual feature testing | Yes, during development | Ziad (Member 2) tried each of his features (plans and subscriptions) by hand as he finished it. |
+| System testing | Manual | A person follows the steps in section 5 on the live site. |
+| Unit testing | No | No function is tested in isolation. |
 
-## 2. Authentication and authorization
+Integration tests were chosen because most of the project's rules depend on the routes, the login token and the database working together.
 
-1. `POST /api/auth/login` checks the password against its bcrypt hash and returns a JWT that is valid for one day.
-2. The browser keeps the token in `sessionStorage`, so closing the tab ends the session.
-3. `api.js` sends it with every request as `Authorization: Bearer <token>`.
-4. `verifyToken` checks the token and loads the user from the database into `req.user`. A deleted user or a changed role takes effect immediately.
-5. `isAdmin` runs after `verifyToken` and allows only users with the role `admin`.
+## 2. Tools
 
-`nav.js` sends users who are not logged in to the login page. This is only for convenience. The real protection is on the server.
-
-## 3. API reference
-
-Access levels: **Public** needs no login, **Member** needs a login, **Admin** needs an admin account.
-
-### Accounts: `/api/auth`
-
-| Method | Path | Access | Body | Result |
-|---|---|---|---|---|
-| POST | `/register` | Public | `name`, `email`, `password` | Creates a member account |
-| POST | `/login` | Public | `email`, `password` | Returns `token` and `user` |
-| GET | `/me` | Member | | My profile |
-| PUT | `/me` | Member | `name` | Updates my name |
-
-### Attendance: `/api/attendance`
-
-| Method | Path | Access | Body | Result |
-|---|---|---|---|---|
-| POST | `/check-in` | Member | | Opens a visit |
-| POST | `/check-out` | Member | | Closes my open visit |
-| GET | `/me` | Member | | My last 50 visits |
-| GET | `/` | Admin | | Members inside now and the last 100 visits |
-
-### Plans: `/api/plans`
-
-| Method | Path | Access | Body | Result |
-|---|---|---|---|---|
-| GET | `/` | Public | | Plans on sale, cheapest first |
-| GET | `/:id` | Public | | One plan |
-| POST | `/` | Admin | `name`, `price`, `months` | Adds a plan |
-| PUT | `/:id` | Admin | Any of the same fields | Edits a plan |
-| DELETE | `/:id` | Admin | | Hides a plan from sale |
-
-### Subscriptions: `/api/subscriptions`
-
-| Method | Path | Access | Body | Result |
-|---|---|---|---|---|
-| POST | `/` | Member | `planId` | Subscribes to a plan |
-| GET | `/me` | Member | | My subscriptions, newest first |
-| POST | `/cancel` | Member | | Cancels my active subscription |
-| GET | `/` | Admin | | Active count and the last 100 subscriptions |
-
-### Classes: `/api/classes`
-
-| Method | Path | Access | Body | Result |
-|---|---|---|---|---|
-| GET | `/` | Public | | All classes with the spots left |
-| POST | `/` | Admin | `name`, `time`, `capacity` | Adds a class |
-| PUT | `/:id` | Admin | Any of the same fields | Edits a class |
-| DELETE | `/:id` | Admin | | Deletes a class and its bookings |
-
-### Bookings: `/api/bookings`
-
-| Method | Path | Access | Body | Result |
-|---|---|---|---|---|
-| POST | `/` | Member | `classId` | Books a class |
-| GET | `/me` | Member | | My bookings |
-| DELETE | `/:id` | Member | | Cancels my booking |
-| GET | `/` | Admin | | The last 100 bookings |
-
-### Trainers: `/api/trainers`
-
-| Method | Path | Access | Body | Result |
-|---|---|---|---|---|
-| GET | `/` | Public | | Trainers with average rating and review count |
-| POST | `/bmi` | Public | `weightKg`, `heightCm` | Returns `bmi` and `category` |
-| POST | `/` | Admin | `name`, `speciality`, `bio` | Adds a trainer |
-| PUT | `/:id` | Admin | Any of the same fields | Edits a trainer |
-| DELETE | `/:id` | Admin | | Deletes a trainer and their reviews |
-
-### Reviews: `/api/reviews`
-
-| Method | Path | Access | Body | Result |
-|---|---|---|---|---|
-| GET | `/trainer/:trainerId` | Public | | Reviews of one trainer |
-| POST | `/` | Member | `trainerId`, `rating`, `comment` | Adds a review |
-| DELETE | `/:id` | Member | | Deletes my review. An admin can delete any. |
-
-### Contact: `/api/contact`
-
-| Method | Path | Access | Body | Result |
-|---|---|---|---|---|
-| POST | `/` | Public | `name`, `email`, `message` | Sends a message |
-| GET | `/` | Admin | | All messages |
-| GET | `/stats` | Admin | | Total and unread counts |
-| PATCH | `/:id/read` | Admin | `isRead` (optional) | Marks as read or unread |
-| DELETE | `/:id` | Admin | | Deletes a message |
-
-### Progress: `/api/progress`
-
-| Method | Path | Access | Body | Result |
-|---|---|---|---|---|
-| POST | `/` | Member | `weightKg`, `bodyFat`, `note`, `date` | Adds an entry |
-| GET | `/me` | Member | | My entries and weight change |
-| DELETE | `/:id` | Member | | Deletes my entry. An admin can delete any. |
-| GET | `/` | Admin | | The last 100 entries of all members |
-
-### Errors
-
-Errors handled by the routes return JSON in the form `{ "error": "message" }`.
-
-| Status | Meaning |
+| Tool | Purpose |
 |---|---|
-| 400 | Invalid data |
-| 401 | Not logged in, or the token is invalid or expired |
-| 403 | Not allowed for this user |
-| 404 | Not found |
-| 409 | Conflict with existing data |
+| Jest | Runs the tests and checks the results |
+| Supertest | Sends HTTP requests to the app without starting a real server |
+| mongodb-memory-server | Runs a temporary MongoDB in memory, so real data is never touched |
+| GitHub Actions | Runs all tests on every push and pull request to `main` |
 
-## 4. Database
+## 3. How to run
 
-The database is MongoDB. See the class diagram in [DIAGRAMS.md](DIAGRAMS.md) for the relationships.
+```bash
+npm install
+npm test
+```
 
-| Model | Main fields | Important rule |
-|---|---|---|
-| User | `name`, `email`, `password`, `role` | `email` is unique. `password` is left out of queries unless requested. |
-| Attendance | `user`, `checkIn`, `checkOut` | One open visit per user (unique partial index) |
-| Plan | `name`, `price`, `months`, `isActive` | The name is unique among plans on sale |
-| Subscription | `user`, `plan`, `price`, `startDate`, `endDate`, `status` | One active subscription per user (unique partial index) |
-| Class | `name`, `time`, `capacity`, `booked` | `booked` changes only through bookings |
-| Booking | `user`, `gymClass` | One booking per user and class (unique index) |
-| Trainer | `name`, `speciality`, `bio` | |
-| Review | `trainer`, `user`, `rating`, `comment` | One review per user and trainer (unique index) |
-| Message | `name`, `email`, `message`, `isRead` | Not linked to a user |
-| Progress | `user`, `date`, `weightKg`, `bodyFat`, `note` | Indexed by user and date |
+The first run downloads MongoDB, so it takes a few minutes. To run one file:
 
-## 5. Design decisions
+```bash
+npx jest tests/plans.test.js
+```
 
-- **Rules enforced by the database.** Checking first and saving second can fail when two requests arrive together. Unique indexes reject the second one, and the API returns 409.
-- **Booking the last spot.** The free-spot check and the increase of `booked` are one database operation, so a class cannot be overbooked. If saving the booking then fails, the spot is given back.
-- **Hidden plans.** A removed plan is only marked inactive, so old subscriptions still show it.
-- **Stored price.** A subscription keeps the price at the time of subscribing.
-- **Expiry without a scheduled job.** Ended subscriptions are marked expired whenever subscriptions are read or changed.
-- **Text checks.** Login and contact accept only text values, which blocks database operators sent as input.
+## 4. Automated tests
 
-## 6. Configuration
+There are 81 test cases in 10 files, one file per feature.
 
-| Variable | Needed for |
-|---|---|
-| `MONGO_URI` | The database connection (required) |
-| `JWT_SECRET` | Signing the login tokens (required) |
-| `PORT` | The server port, 3000 by default |
-| `ADMIN_EMAIL`, `ADMIN_PASSWORD` | `npm run seed` only |
+| Feature | File | Cases | What is checked |
+|---|---|---|---|
+| Accounts | `auth.test.js` | 15 | Register, login, profile, hashed passwords, duplicate emails, invalid and expired tokens, admin access |
+| Attendance | `attendance.test.js` | 6 | Check-in, check-out, only one open visit, own visits only |
+| Plans | `plans.test.js` | 8 | Listing by price, adding, editing and removing plans, validation, unique names |
+| Subscriptions | `subscriptions.test.js` | 9 | Subscribing, one active subscription, expiry, cancelling, fixed price |
+| Classes | `classes.test.js` | 13 | Listing, adding, editing and deleting classes, validation, capacity rules |
+| Bookings | `bookings.test.js` | 8 | Booking, cancelling, no double booking, last spot |
+| Trainers and BMI | `trainers.test.js` | 8 | Average rating, adding, editing and deleting trainers, BMI calculation |
+| Reviews | `reviews.test.js` | 5 | Adding, one review per trainer, rating limits, who can delete |
+| Contact | `contact.test.js` | 4 | Sending, validation, admin-only access, marking as read |
+| Progress | `progress.test.js` | 5 | Adding entries, validation, own entries only, who can delete |
+| **Total** | | **81** | |
 
-`npm run seed` creates the admin account and the starting plans, trainers, classes and sample messages. It is safe to run again, but it resets the admin password and the starting plans to the configured values.
+### Types of cases
 
-## 7. CI/CD
+- **Success cases:** a valid request works and returns the right data.
+- **Validation:** missing or wrong data returns 400.
+- **Access control:** no login returns 401, and a member on an admin route returns 403.
+- **Simultaneous requests:** several requests are sent at the same moment to check that only one succeeds, for example when booking the last spot.
+- **Security:** database operators such as `{"$ne": null}` are rejected, and passwords are never returned.
 
-1. A push or pull request to `main` starts the workflow in `.github/workflows/ci.yml`.
-2. The `test` job installs the packages and runs all tests.
-3. On a push to `main`, the `deploy` job runs only if the tests pass. It calls the Render deploy hook, which is stored as a repository secret.
-4. Render deploys the new version.
+### CI pipeline
+
+The workflow in `.github/workflows/ci.yml` runs `npm test`. The site is deployed only if every test passes.
+
+## 5. Manual system tests
+
+**Site:** https://gym-membership-exlr.onrender.com
+**Tested by:** Ziad, Youssef,Adam
+**Date:** 22 December 2026
+
+| ID | Steps | Expected result | Result |
+|---|---|---|---|
+| ST-1 | Register with a new email, then log in | The home page opens | Pass  |
+| ST-2 | Log in with a wrong password | An error message appears | Pass  |
+| ST-3 | Open Plans, choose a plan and confirm at checkout | The subscription appears as active under "My subscriptions" | Pass |
+| ST-4 | Try to subscribe again while one is active | A second subscription is not created | Pass |
+| ST-5 | Cancel the subscription | Its status becomes cancelled | Pass |
+| ST-6 | Book a class, then open My Bookings | The class is in the list | Pass |
+| ST-7 | Cancel the booking | The class leaves the list | Pass |
+| ST-8 | Add a review to a trainer | The review and the new average rating appear | Pass |
+| ST-9 | Calculate BMI for 75 kg and 175 cm | The result is 24.49, Normal | Pass |
+| ST-10 | Check in, then check out | The visit appears with both times | Pass |
+| ST-11 | Add a progress entry | The entry appears in the history | Pass |
+| ST-12 | Send a contact message, then log in as admin and open `/admin.html` | The message appears on the dashboard |Pass  |
+| ST-13 | As admin, add a plan, then open Plans | The new plan is shown | Pass  |
+| ST-14 | Log out, then open `/plans.html` | The login page opens | Pass |
+
+## 6. Limitations
+
+- The web pages have no automated browser tests, so they are covered only by the manual tests.
+- Performance and load testing were not done.

@@ -1,8 +1,8 @@
 # Scrum Meeting 1: Project Kickoff
 
-- **Date:** [20 November]
-- **Duration:** [3 Hours]
-- **Place:** [Campus]
+- **Date:** 20 November 2026
+- **Duration:** 3 Hours
+- **Place:** Campus
 - **Attendees:** Yousef, Ziad, Adam, Ali, Omar
 
 ## Goal

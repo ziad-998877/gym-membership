@@ -1,8 +1,8 @@
 # Scrum Meeting 2: Phase 1 Review and Phase 2 Planning
 
-- **Date:** [11 December 2026]
-- **Duration:** [30 Minutes]
-- **Place:** [online(Zoom Meeting)]
+- **Date:** 11 December 2026
+- **Duration:** 30 Minutes
+- **Place:** online(Zoom Meeting)
 - **Attendees:** Yousef, Ziad, Adam, Ali, Omar
 
 ## Goal
